@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+        <head>
+                <meta charset="UTF-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <title>Movies & TV — xeno</title>
+                <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+                <style>
+                        :root {
+                                --bg: #121016;
+                                --surface: rgba(255, 255, 255, 0.045);
+                                --surface-strong: rgba(255, 255, 255, 0.08);
+                                --line: rgba(255, 255, 255, 0.06);
+                                --txt: #eceaf1;
+                                --txt-dim: #8f8a9b;
+                                --accent: #8f6bff;
+                        }
+                        * { box-sizing: border-box; margin: 0; padding: 0; }
+                        html, body { height: 100%; }
+                        body {
+                                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                                background: var(--bg);
+                                color: var(--txt);
+                                overflow-y: auto;
+                                -webkit-font-smoothing: antialiased;
+                        }
+                        ::-webkit-scrollbar { width: 10px; }
+                        ::-webkit-scrollbar-thumb {
+                                background: rgba(255, 255, 255, 0.09);
+                                border-radius: 5px;
+                                border: 2px solid transparent;
+                                background-clip: content-box;
+                        }
+                        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.16); background-clip: content-box; }
+                        ::-webkit-scrollbar-track { background: transparent; }
+                        button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+                        input, select { font: inherit; color: inherit; }
+                        img { display: block; }
+
+                        .wrap { max-width: 1180px; margin: 0 auto; padding: 18px 26px 90px; }
+
+                        /* ---------- top bar ---------- */
+                        .top {
+                                display: flex; align-items: center; gap: 14px;
+                                padding: 10px 0 16px;
+                                position: sticky; top: 0; z-index: 40;
+                                background: linear-gradient(to bottom, var(--bg) 82%, transparent);
+                        }
+                        .top h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; margin-right: 4px; }
+                        .chips { display: flex; gap: 6px; }
+                        .chip {
+                                padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+                                background: var(--surface); border: 1px solid var(--line); color: var(--txt-dim);
+                                transition: all .15s ease;
+                        }
+                        .chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--txt); }
+                        .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+                        .searchbox {
+                                margin-left: auto; display: flex; align-items: center; gap: 8px;
+                                background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+                                padding: 7px 12px; min-width: 210px;
+                        }
+                        .searchbox:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--surface-strong); }
+                        .searchbox svg { width: 15px; height: 15px; stroke: var(--txt-dim); flex: none; }
+                        .searchbox input { background: none; border: 0; outline: 0; width: 100%; font-size: 13px; }
+                        .searchbox input::placeholder { color: var(--txt-dim); }
+
+                        /* ---------- hero ---------- */
+                        .hero {
+                                position: relative; border-radius: 18px; overflow: hidden;
+                                aspect-ratio: 16 / 7.2; min-height: 300px;
+                                background: var(--surface); border: 1px solid var(--line);
+                        }
+                        .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+                        .hero-bg.on { opacity: 1; }
+                        .hero-shade {
+                                position: absolute; inset: 0;
+                                background: linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.45) 46%, rgba(0,0,0,.08) 78%),
+                                        linear-gradient(0deg, var(--bg) 2%, transparent 36%);
+                        }
+                        .hero-body { position: absolute; left: 34px; right: 34px; bottom: 30px; max-width: 620px; }
+                        .hero-logo { max-height: 84px; max-width: 78%; margin-bottom: 12px; filter: drop-shadow(0 3px 14px rgba(0,0,0,.5)); }
+                        .hero-fallback { font-size: 40px; font-weight: 800; letter-spacing: -1px; line-height: 1.05; margin-bottom: 10px; text-shadow: 0 3px 18px rgba(0,0,0,.55); }
+                        .hero-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #ddd; margin-bottom: 10px; font-weight: 500; }
+                        .hero-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #ddd; opacity: .7; }
+                        .badge-imdb { background: #f5c518; color: #000; font-weight: 800; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+                        .hero-desc {
+                                font-size: 13.5px; line-height: 1.5; color: #d7d7d7; margin-bottom: 16px;
+                                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+                        }
+                        .hero-btns { display: flex; gap: 10px; }
+                        .btn-play {
+                                display: inline-flex; align-items: center; gap: 8px;
+                                background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+                                padding: 10px 22px; border-radius: 10px; transition: transform .12s ease, filter .15s ease;
+                        }
+                        .btn-play:hover { filter: brightness(1.08); }
+                        .btn-play:active { transform: scale(.97); }
+                        .btn-play svg { width: 15px; height: 15px; fill: #fff; }
+                        .btn-info {
+                                display: inline-flex; align-items: center; gap: 8px;
+                                background: var(--surface-strong); color: var(--txt); font-weight: 600; font-size: 14px;
+                                padding: 10px 20px; border-radius: 10px; border: 1px solid var(--line);
+                                backdrop-filter: blur(6px);
+                        }
+                        .btn-info:hover { background: rgba(255,255,255,.14); }
+                        .btn-info svg { width: 15px; height: 15px; stroke: currentColor; }
+                        .hero-dots { position: absolute; right: 26px; bottom: 26px; display: flex; gap: 6px; }
+                        .hero-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.28); cursor: pointer; transition: all .2s; }
+                        .hero-dots i.on { background: #fff; width: 18px; border-radius: 4px; }
+
+                        /* ---------- rows ---------- */
+                        .row { margin-top: 26px; }
+                        .row-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+                        .row-head svg { width: 16px; height: 16px; stroke: var(--accent); }
+                        .row-head h2 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.2px; }
+                        .row-scroll {
+                                display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;
+                                scroll-snap-type: x proximity; scrollbar-width: none;
+                        }
+                        .row-scroll::-webkit-scrollbar { display: none; }
+                        .card {
+                                flex: none; width: 138px; scroll-snap-align: start; text-align: left;
+                                transition: transform .15s ease;
+                        }
+                        .card:hover { transform: translateY(-3px); }
+                        .card-poster {
+                                width: 138px; aspect-ratio: 2/3; border-radius: 11px; overflow: hidden;
+                                background: var(--surface); border: 1px solid var(--line); position: relative;
+                        }
+                        .card-poster img { width: 100%; height: 100%; object-fit: cover; }
+                        .card-poster .noimg {
+                                position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+                                color: var(--txt-dim); font-size: 30px; font-weight: 800;
+                        }
+                        .card-x {
+                                position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+                                background: rgba(0,0,0,.65); color: #fff; font-size: 13px; line-height: 22px; text-align: center;
+                                opacity: 0; transition: opacity .15s;
+                        }
+                        .card:hover .card-x { opacity: 1; }
+                        .card-ep {
+                                position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 6px; font-size: 10.5px; font-weight: 700;
+                                background: linear-gradient(transparent, rgba(0,0,0,.85));
+                        }
+                        .card-name { font-size: 12.5px; font-weight: 600; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                        .card-sub { font-size: 11px; color: var(--txt-dim); margin-top: 2px; display: flex; gap: 6px; align-items: center; }
+                        .card-sub svg { width: 10px; height: 10px; stroke: var(--txt-dim); }
+                        .skeleton {
+                                flex: none; width: 138px; aspect-ratio: 2/3; border-radius: 11px;
+                                background: linear-gradient(100deg, var(--surface) 40%, var(--surface-strong) 50%, var(--surface) 60%);
+                                background-size: 200% 100%; animation: shimmer 1.4s infinite;
+                        }
+                        @keyframes shimmer { to { background-position: -200% 0; } }
+
+                        /* ---------- detail ---------- */
+                        #detail { display: none; }
+                        #detail.on { display: block; }
+                        .d-back {
+                                display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600;
+                                color: var(--txt-dim); padding: 6px 10px 6px 0; margin: 4px 0 10px;
+                        }
+                        .d-back:hover { color: var(--txt); }
+                        .d-back svg { width: 15px; height: 15px; stroke: currentColor; }
+                        .d-title { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+                        .d-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--txt-dim); margin: 8px 0 16px; flex-wrap: wrap; }
+                        .d-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; }
+                        .d-meta .gen { color: var(--txt); opacity: .8; }
+
+                        .player {
+                                position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden;
+                                background: #0a0a0a; border: 1px solid var(--line);
+                        }
+                        .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+                        .player-load {
+                                position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px;
+                                align-items: center; justify-content: center; color: var(--txt-dim); font-size: 13px;
+                        }
+                        .player-load .cloud { font-size: 52px; filter: grayscale(.4); animation: bob 2.4s ease-in-out infinite; }
+                        @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+                        .player-bar {
+                                display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+                        }
+                        .proxy-toggle {
+                                margin-left: auto; font-size: 12px; font-weight: 600; color: var(--txt-dim);
+                                border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px;
+                        }
+                        .proxy-toggle:hover { color: var(--txt); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+                        .proxy-toggle.on { color: #fff; background: var(--accent); border-color: var(--accent); }
+                        .hint { font-size: 11.5px; color: var(--txt-dim); width: 100%; }
+                        .hint b { color: var(--txt); }
+
+                        .sec-title { font-size: 15.5px; font-weight: 700; margin: 24px 0 12px; }
+                        .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+                        .pill {
+                                padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+                                background: var(--surface); border: 1px solid var(--line); color: var(--txt-dim);
+                                transition: all .15s ease;
+                        }
+                        .pill:hover { color: var(--txt); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+                        .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+                        .pill:active { transform: scale(.96); }
+
+                        .tv-pick { display: flex; gap: 10px; margin: 14px 0 2px; }
+                        .tv-pick select {
+                                background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
+                                padding: 7px 10px; font-size: 13px; font-weight: 600; outline: none; color: var(--txt);
+                        }
+                        .tv-pick select:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+                        .tv-pick label { font-size: 11.5px; color: var(--txt-dim); align-self: center; font-weight: 600; }
+
+                        .d-desc { font-size: 13.5px; line-height: 1.6; color: #d9d0d1; max-width: 780px; }
+                        .d-cast { font-size: 12.5px; color: var(--txt-dim); margin-top: 12px; line-height: 1.6; }
+                        .d-cast b { color: var(--txt); font-weight: 600; }
+
+                        .empty { padding: 60px 0; text-align: center; color: var(--txt-dim); font-size: 13.5px; }
+                        .empty b { color: var(--txt); }
+                </style>
+        </head>
+        <body>
+                <div class="wrap" id="browse">
+                        <header class="top">
+                                <h1>Movies &amp; TV</h1>
+                                <div class="chips" id="chips">
+                                        <button class="chip active" data-k="all">All</button>
+                                        <button class="chip" data-k="movie">Movies</button>
+                                        <button class="chip" data-k="series">TV</button>
+                                </div>
+                                <div class="searchbox">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                        <input id="q" placeholder="Search movies and TV shows" spellcheck="false" />
+                                </div>
+                        </header>
+
+                        <div class="hero" id="hero">
+                                <img class="hero-bg" id="hero-bg" alt="" />
+                                <div class="hero-shade"></div>
+                                <div class="hero-body">
+                                        <img class="hero-logo" id="hero-logo" alt="" hidden />
+                                        <div class="hero-fallback" id="hero-fallback" hidden></div>
+                                        <div class="hero-meta" id="hero-meta"></div>
+                                        <div class="hero-desc" id="hero-desc"></div>
+                                        <div class="hero-btns">
+                                                <button class="btn-play" id="hero-play">
+                                                        <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                                        Play
+                                                </button>
+                                                <button class="btn-info" id="hero-info">
+                                                        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+                                                        More info
+                                                </button>
+                                        </div>
+                                </div>
+                                <div class="hero-dots" id="hero-dots"></div>
+                        </div>
+
+                        <div id="rows"></div>
+                </div>
+
+                <div class="wrap" id="detail">
+                        <button class="d-back" id="d-back">
+                                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                                Back to browse
+                        </button>
+                        <h1 class="d-title" id="d-title"></h1>
+                        <div class="d-meta" id="d-meta"></div>
+
+                        <div class="player" id="player">
+                                <div class="player-load" id="player-load">
+                                        <div class="cloud">☁️</div>
+                                        <div id="player-msg">warming up the projector…</div>
+                                </div>
+                                <iframe id="player-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock" allowfullscreen referrerpolicy="no-referrer"></iframe>
+                        </div>
+                        <div class="player-bar">
+                                <button class="proxy-toggle" id="proxy-toggle" title="If the video stays blank, the host may block embedding — route it through the xeno proxy instead">Load via proxy</button>
+                                <div class="hint">video blank or stuck? <b>switch source below</b> — each hoster has different mirrors. redirects and popups are blocked automatically.</div>
+                        </div>
+
+                        <div class="tv-pick" id="tv-pick" hidden>
+                                <label>Season</label><select id="sel-season"></select>
+                                <label>Episode</label><select id="sel-episode"></select>
+                        </div>
+
+                        <h2 class="sec-title">Sources</h2>
+                        <div class="pills" id="src-pills"></div>
+
+                        <h2 class="sec-title">Overview</h2>
+                        <p class="d-desc" id="d-desc"></p>
+                        <p class="d-cast" id="d-cast"></p>
+                </div>
+
+                <script src="/scripts/movies.js"></script>
+        </body>
+</html>

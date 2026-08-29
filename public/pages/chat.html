@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>xeno lounge</title>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        --d-bg: #313338;
+        --d-side: #2b2d31;
+        --d-rail: #1e1f22;
+        --d-head: #313338;
+        --d-input: #383a40;
+        --d-hover: rgba(255, 255, 255, 0.04);
+        --d-line: rgba(255, 255, 255, 0.06);
+        --d-txt: #dbdee1;
+        --d-dim: #949ba4;
+        --d-headings: #f2f3f5;
+        --d-blurple: #5865f2;
+        --d-blurple-h: #4752c4;
+        --d-green: #23a55a;
+        --d-red: #da373c;
+        --d-yellow: #f0b232;
+        --d-link: #00a8fc;
+        --d-mention: rgba(88, 101, 242, 0.1);
+        --accent: var(--d-blurple);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: var(--d-bg);
+        color: var(--d-txt);
+        font-family: "gg sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 15px;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; padding: 0; }
+      input, textarea, select { font-family: inherit; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-thumb { background: #1a1b1e; border-radius: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+
+      /* ================= auth ================= */
+      .view { position: fixed; inset: 0; display: none; }
+      .view.show { display: flex; }
+      #auth { align-items: center; justify-content: center; background:
+        radial-gradient(1200px 500px at 20% -10%, rgba(88,101,242,.22), transparent 60%),
+        radial-gradient(900px 450px at 90% 110%, rgba(35,165,90,.14), transparent 55%), var(--d-rail); }
+      .auth-card {
+        width: 480px; max-width: calc(100vw - 40px); background: var(--d-side);
+        border-radius: 8px; padding: 32px; box-shadow: 0 12px 40px rgba(0,0,0,.55);
+        animation: cardIn .35s cubic-bezier(.2,.9,.3,1.2);
+      }
+      @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+      .auth-card h1 { margin: 0 0 6px; color: var(--d-headings); font-size: 24px; }
+      .auth-sub { color: var(--d-dim); font-size: 15px; margin-bottom: 22px; }
+      .fld { margin-bottom: 16px; }
+      .fld label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase; color: var(--d-dim); margin-bottom: 7px; }
+      .fld input {
+        width: 100%; background: var(--d-rail); border: 1px solid rgba(0,0,0,.5); color: var(--d-txt);
+        border-radius: 4px; padding: 11px; font-size: 15px; outline: none; transition: border-color .15s;
+      }
+      .fld input:focus { border-color: var(--accent); }
+      .fld .hint { font-size: 12px; color: var(--d-dim); margin-top: 5px; }
+      .btn-blur {
+        width: 100%; background: var(--d-blurple); color: #fff; border-radius: 4px;
+        padding: 12px; font-size: 15px; font-weight: 600; transition: background .15s, transform .06s;
+      }
+      .btn-blur:hover { background: var(--d-blurple-h); }
+      .btn-blur:active { transform: scale(.995); }
+      .btn-blur:disabled { opacity: .55; cursor: default; }
+      .auth-err { color: #fa777c; font-size: 13.5px; min-height: 18px; margin: 8px 0 2px; white-space: pre-wrap; }
+      .auth-foot { font-size: 12.5px; color: var(--d-dim); margin-top: 10px; }
+      .auth-foot a, .linkish { color: var(--d-link); cursor: pointer; text-decoration: none; }
+      .auth-foot a:hover, .linkish:hover { text-decoration: underline; }
+      .owner-pill {
+        display: inline-flex; align-items: center; gap: 6px; background: rgba(240,178,50,.12);
+        border: 1px solid rgba(240,178,50,.4); color: var(--d-yellow); font-size: 12px; font-weight: 600;
+        padding: 5px 10px; border-radius: 20px; margin-bottom: 14px;
+      }
+      .tabs { display: flex; background: var(--d-rail); border-radius: 6px; padding: 4px; margin-bottom: 20px; }
+      .tabs button { flex: 1; padding: 8px; border-radius: 4px; color: var(--d-dim); font-weight: 600; font-size: 14px; transition: all .15s; }
+      .tabs button.on { background: var(--d-blurple); color: #fff; }
+
+      /* ================= ban screen ================= */
+      #ban { align-items: center; justify-content: center; background: radial-gradient(900px 500px at 50% 0%, rgba(218,55,60,.18), transparent 60%), var(--d-rail); z-index: 60; }
+      .ban-card {
+        width: 480px; max-width: calc(100vw - 40px); background: var(--d-side); border-radius: 10px;
+        padding: 36px 32px; text-align: center; border-top: 4px solid var(--d-red);
+        box-shadow: 0 16px 50px rgba(0,0,0,.6); animation: cardIn .35s cubic-bezier(.2,.9,.3,1.2);
+      }
+      .ban-gavel { width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%;
+        background: rgba(218,55,60,.14); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+      .ban-card h1 { color: var(--d-headings); font-size: 24px; margin: 0 0 6px; }
+      .ban-sub { color: var(--d-dim); font-size: 14.5px; margin-bottom: 20px; line-height: 1.5; }
+      .ban-info { text-align: left; background: var(--d-rail); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+      .ban-info .row { display: flex; gap: 10px; margin-bottom: 12px; font-size: 14px; }
+      .ban-info .row:last-child { margin-bottom: 0; }
+      .ban-info .k { color: var(--d-dim); min-width: 74px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; padding-top: 2px; }
+      .ban-info .v { color: var(--d-txt); overflow-wrap: anywhere; }
+      .ban-note { background: rgba(218,55,60,.09); border-left: 3px solid var(--d-red); border-radius: 4px; padding: 12px 14px; font-size: 14px; color: var(--d-txt); text-align: left; margin-bottom: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .ban-note b { color: #fa777c; }
+
+      /* ================= app frame ================= */
+      #app { position: fixed; inset: 0; display: none; grid-template-columns: 72px 240px 1fr auto; }
+      #app.show { display: grid; }
+
+      /* ---- server rail ---- */
+      #rail { background: var(--d-rail); display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; }
+      .rail-logo {
+        width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg,#5865f2,#9b6bff);
+        display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 20px;
+        cursor: pointer; transition: border-radius .18s, transform .18s; position: relative; overflow: hidden;
+      }
+      .rail-logo:hover { border-radius: 16px; transform: scale(1.06); }
+      .rail-logo img { width: 100%; height: 100%; object-fit: cover; }
+      .rail-sep { width: 32px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.1); margin: 2px 0; }
+      .rail-orb { width: 48px; height: 48px; border-radius: 50%; background: var(--d-side); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: default; transition: border-radius .18s; }
+      .rail-orb:hover { border-radius: 16px; }
+      .rail-orb .n { font-size: 15px; font-weight: 800; color: var(--d-green); line-height: 1; }
+      .rail-orb .l { font-size: 8.5px; font-weight: 700; letter-spacing: .4px; color: var(--d-dim); }
+
+      /* ---- channel sidebar ---- */
+      #side { background: var(--d-side); display: flex; flex-direction: column; min-width: 0; }
+      #side-head {
+        height: 48px; display: flex; align-items: center; padding: 0 16px; font-weight: 700; color: var(--d-headings);
+        box-shadow: 0 1px 0 rgba(0,0,0,.24); font-size: 15.5px; letter-spacing: .2px; flex: 0 0 auto; gap: 8px;
+      }
+      #side-head .spark { color: var(--d-yellow); font-size: 15px; }
+      #chans { flex: 1; overflow-y: auto; padding: 10px 8px; }
+      .chan-cat { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--d-dim); padding: 18px 8px 5px; }
+      .chan {
+        display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border-radius: 5px;
+        color: var(--d-dim); font-weight: 500; font-size: 15px; transition: background .12s, color .12s; text-align: left;
+      }
+      .chan:hover { background: var(--d-hover); color: var(--d-txt); }
+      .chan.active { background: rgba(255,255,255,.08); color: var(--d-headings); font-weight: 600; }
+      .chan .hash { font-size: 19px; opacity: .75; font-weight: 500; }
+      .chan .unread-pip { margin-left: auto; background: var(--d-red); color: #fff; font-size: 11px; font-weight: 800; border-radius: 10px; padding: 1px 6px; }
+
+      /* ---- user panel ---- */
+      #user-panel {
+        height: 54px; background: #232428; display: flex; align-items: center; padding: 0 8px; gap: 8px; flex: 0 0 auto;
+      }
+      #up-me { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 4px 6px; border-radius: 5px; cursor: pointer; }
+      #up-me:hover { background: var(--d-hover); }
+      .avatar { border-radius: 50%; background: linear-gradient(135deg,#5865f2,#9b6bff); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; position: relative; overflow: hidden; user-select: none; }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .avatar.sz-32 { width: 32px; height: 32px; font-size: 14px; }
+      .avatar.sz-40 { width: 40px; height: 40px; font-size: 17px; }
+      .avatar.sz-80 { width: 80px; height: 80px; font-size: 34px; border: 5px solid var(--d-side); border-radius: 50%; }
+      .avatar .status-dot { position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--d-green); border: 3px solid #232428; }
+      #up-names { min-width: 0; }
+      #up-name { font-size: 14px; font-weight: 600; color: var(--d-headings); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #up-tag { font-size: 11.5px; color: var(--d-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .icon-btn { width: 34px; height: 34px; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: var(--d-dim); flex: 0 0 auto; transition: background .12s, color .12s; }
+      .icon-btn:hover { background: var(--d-hover); color: var(--d-txt); }
+      .icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* ---- main column ---- */
+      #main { display: flex; flex-direction: column; min-width: 0; background: var(--d-bg); }
+      #chan-head {
+        height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; box-shadow: 0 1px 0 rgba(0,0,0,.24); flex: 0 0 auto;
+      }
+      #chan-head .hash-big { font-size: 22px; color: var(--d-dim); font-weight: 500; }
+      #chan-title { font-weight: 700; color: var(--d-headings); font-size: 15.5px; }
+      #chan-topic { color: var(--d-dim); font-size: 13.5px; border-left: 1px solid rgba(255,255,255,.12); padding-left: 10px; margin-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #head-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+      #msg-search {
+        background: var(--d-rail); border: 1px solid rgba(0,0,0,.4); color: var(--d-txt); border-radius: 4px;
+        padding: 5px 9px; font-size: 13px; width: 150px; outline: none; transition: width .2s, border-color .15s;
+      }
+      #msg-search:focus { width: 190px; border-color: var(--accent); }
+      #msg-search::placeholder { color: var(--d-dim); }
+
+      /* ---- messages ---- */
+      #msgs-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      #msgs { flex: 1; overflow-y: auto; padding: 16px 0 8px; }
+      .day-sep { display: flex; align-items: center; gap: 8px; margin: 14px 16px 4px; color: var(--d-dim); font-size: 11.5px; font-weight: 700; }
+      .day-sep::before, .day-sep::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.08); }
+      .sysmsg { display: flex; align-items: center; gap: 10px; padding: 5px 48px 5px 72px; color: var(--d-dim); font-size: 13.5px; }
+      .sysmsg .ico { font-size: 15px; }
+      .sysmsg b { color: var(--d-txt); }
+
+      .msg { position: relative; padding: 3px 48px 3px 72px; margin-top: 14px; }
+      .msg + .msg { margin-top: 0; }
+      .msg:hover { background: rgba(255,255,255,.022); }
+      .msg.grouped { margin-top: 0; }
+      .msg.mention { background: rgba(88,101,242,.12); box-shadow: inset 2px 0 0 var(--d-blurple); }
+      .msg.mention:hover { background: rgba(88,101,242,.16); }
+      .m-pfp { position: absolute; left: 16px; top: 2px; cursor: pointer; transition: transform .12s; }
+      .m-pfp:hover { transform: scale(1.06); }
+      .msg.grouped .m-pfp { visibility: hidden; }
+      .m-body { min-width: 0; }
+      .m-head { display: flex; align-items: baseline; gap: 8px; }
+      .m-name { font-weight: 600; color: var(--d-headings); cursor: pointer; font-size: 15.5px; }
+      .m-name:hover { text-decoration: underline; }
+      .badge { font-size: 9.5px; font-weight: 800; letter-spacing: .4px; border-radius: 4px; padding: 2px 5px; vertical-align: 2px; }
+      .badge.owner { background: linear-gradient(135deg,#f0b232,#faa61a); color: #1e1f22; }
+      .badge.member { background: rgba(255,255,255,.09); color: var(--d-dim); }
+      .m-time { color: var(--d-dim); font-size: 11.5px; }
+      .m-text { color: var(--d-txt); line-height: 1.42; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .m-text a { color: var(--d-link); text-decoration: none; }
+      .m-text a:hover { text-decoration: underline; }
+      .m-text .mention-tag { background: var(--d-mention); color: #c9cdfb; border-radius: 3px; padding: 0 2px; font-weight: 600; cursor: pointer; }
+      .m-text .mention-tag:hover { background: rgba(88,101,242,.35); }
+      .m-del { position: absolute; top: -12px; right: 16px; display: none; background: var(--d-side); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+      .msg:hover .m-del.show-del { display: flex; }
+      .m-del button { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--d-dim); border-radius: 4px; }
+      .m-del button:hover { color: var(--d-txt); background: var(--d-hover); }
+      .m-del button.danger:hover { color: #fa777c; background: rgba(218,55,60,.12); }
+      .m-del svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+      .m-react-btn { position: absolute; top: -14px; right: 52px; display: none; background: var(--d-side); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+      .msg:hover .m-react-btn { display: flex; }
+      .m-react-btn button { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 15px; border-radius: 4px; }
+      .m-react-btn button:hover { background: var(--d-hover); }
+      .reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+      .react-chip {
+        display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.06); border: 1px solid transparent;
+        border-radius: 9px; padding: 2px 7px; font-size: 13px; cursor: pointer; transition: all .12s;
+      }
+      .react-chip:hover { border-color: rgba(255,255,255,.2); }
+      .react-chip.mine { background: rgba(88,101,242,.18); border-color: var(--d-blurple); }
+      .react-chip .cnt { font-size: 11.5px; font-weight: 700; color: var(--d-dim); }
+      .react-chip.mine .cnt { color: #c9cdfb; }
+      .empty-chat { text-align: center; margin-top: 12vh; padding: 0 24px; }
+      .empty-chat .big { font-size: 44px; margin-bottom: 10px; }
+      .empty-chat h2 { color: var(--d-headings); margin: 0 0 6px; font-size: 22px; }
+      .empty-chat p { color: var(--d-dim); margin: 0; font-size: 14.5px; }
+
+      /* ---- typing ---- */
+      #typing { height: 26px; padding: 0 20px; font-size: 12.5px; color: var(--d-dim); display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+      .tdots { display: inline-flex; gap: 2.5px; }
+      .tdots i { width: 5px; height: 5px; border-radius: 50%; background: var(--d-dim); animation: tbounce 1.2s infinite; }
+      .tdots i:nth-child(2) { animation-delay: .15s; }
+      .tdots i:nth-child(3) { animation-delay: .3s; }
+      @keyframes tbounce { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+      /* ---- composer ---- */
+      #composer { padding: 0 16px 20px; flex: 0 0 auto; }
+      #comp-box { display: flex; align-items: flex-end; gap: 4px; background: var(--d-input); border-radius: 9px; padding: 5px 6px; }
+      #comp-input {
+        flex: 1; background: none; border: none; outline: none; color: var(--d-txt); font-size: 15px;
+        padding: 9px 4px; resize: none; max-height: 130px; line-height: 1.4;
+      }
+      #comp-input::placeholder { color: var(--d-dim); }
+      .comp-btn { width: 38px; height: 38px; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: var(--d-dim); flex: 0 0 auto; transition: all .12s; }
+      .comp-btn:hover { color: var(--d-txt); background: rgba(255,255,255,.06); }
+      .comp-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      #comp-send { display: none; background: var(--d-blurple); color: #fff; }
+      #comp-send:hover { background: var(--d-blurple-h); color: #fff; }
+      #comp-send.on { display: flex; }
+      #char-note { font-size: 11px; color: var(--d-dim); text-align: right; padding: 4px 6px 0; height: 15px; }
+
+      /* ---- emoji palette ---- */
+      #emoji-pop {
+        position: fixed; display: none; background: var(--d-side); border-radius: 9px; padding: 10px; z-index: 90;
+        box-shadow: 0 10px 34px rgba(0,0,0,.55); grid-template-columns: repeat(6, 38px); gap: 3px; border: 1px solid rgba(255,255,255,.06);
+      }
+      #emoji-pop.show { display: grid; animation: popIn .14s ease; }
+      @keyframes popIn { from { opacity: 0; transform: scale(.94) translateY(4px); } }
+      #emoji-pop button { font-size: 21px; width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+      #emoji-pop button:hover { background: rgba(255,255,255,.08); }
+
+      /* ---- member list ---- */
+      #members { width: 232px; background: var(--d-side); overflow-y: auto; padding: 14px 8px; }
+      #members.hidden { display: none; }
+      .mem-cat { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--d-dim); padding: 14px 8px 4px; }
+      .mem-cat:first-child { padding-top: 0; }
+      .mem-row { display: flex; align-items: center; gap: 11px; padding: 5px 8px; border-radius: 5px; cursor: pointer; transition: background .12s; }
+      .mem-row:hover { background: var(--d-hover); }
+      .mem-row.off { opacity: .35; }
+      .mem-name { font-size: 14.5px; font-weight: 500; color: var(--d-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mem-row:hover .mem-name { color: var(--d-txt); }
+      .mem-row.is-owner .mem-name { color: var(--d-headings); }
+      .mem-sub { font-size: 11px; color: var(--d-dim); }
+
+      /* ---- profile popcard ---- */
+      .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; z-index: 100; }
+      .overlay.show { display: flex; animation: fadeIn .15s ease; }
+      @keyframes fadeIn { from { opacity: 0; } }
+      .popcard { width: 340px; background: var(--d-side); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.6); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.15); }
+      #pop-banner { height: 100px; background: linear-gradient(120deg,#2b1d4d,#53307e 55%,#9b6bff); position: relative; }
+      #pop-pfp { position: absolute; left: 16px; bottom: -36px; }
+      #pop-body { padding: 44px 16px 16px; }
+      .pop-name-row { display: flex; align-items: center; gap: 8px; }
+      #pop-name { font-size: 21px; font-weight: 800; color: var(--d-headings); }
+      #pop-uname { font-size: 13.5px; color: var(--d-dim); margin-top: 1px; }
+      #pop-role { margin-top: 10px; display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--d-dim); }
+      .role-dot { width: 11px; height: 11px; border-radius: 50%; }
+      .pop-sec { border-top: 1px solid rgba(255,255,255,.08); margin-top: 12px; padding-top: 10px; }
+      .pop-sec .k { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--d-headings); margin-bottom: 3px; }
+      .pop-sec .v { font-size: 13.5px; color: var(--d-txt); white-space: pre-wrap; overflow-wrap: anywhere; }
+      #pop-actions { display: flex; gap: 8px; margin-top: 14px; }
+      .pop-btn { flex: 1; padding: 9px; border-radius: 5px; font-size: 13.5px; font-weight: 600; background: var(--d-rail); color: var(--d-txt); transition: all .13s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+      .pop-btn:hover { background: #111214; }
+      .pop-btn.ban { background: rgba(218,55,60,.14); color: #fa777c; }
+      .pop-btn.ban:hover { background: var(--d-red); color: #fff; }
+      .pop-btn.unban { background: rgba(35,165,90,.14); color: #5be08e; }
+      .pop-btn.unban:hover { background: var(--d-green); color: #fff; }
+      .banned-strip { background: rgba(218,55,60,.12); border: 1px solid rgba(218,55,60,.4); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #fa777c; margin-top: 12px; }
+
+      /* ---- ban flow modal ---- */
+      .modal { width: 440px; max-width: calc(100vw - 40px); background: var(--d-side); border-radius: 9px; padding: 22px; box-shadow: 0 16px 50px rgba(0,0,0,.6); animation: cardIn .25s cubic-bezier(.2,.9,.3,1.15); }
+      .modal h3 { margin: 0 0 4px; color: var(--d-headings); font-size: 19px; display: flex; align-items: center; gap: 9px; }
+      .modal .sub { color: var(--d-dim); font-size: 13.5px; margin-bottom: 16px; }
+      .modal select, .modal textarea {
+        width: 100%; background: var(--d-rail); color: var(--d-txt); border: 1px solid rgba(0,0,0,.5);
+        border-radius: 5px; padding: 10px; font-size: 14px; outline: none;
+      }
+      .modal select:focus, .modal textarea:focus { border-color: var(--accent); }
+      .modal textarea { resize: vertical; min-height: 64px; margin-top: 10px; }
+      .modal .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--d-dim); margin: 12px 0 6px; }
+      .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+      .mbtn { flex: 1; padding: 10px; border-radius: 5px; font-weight: 600; font-size: 14px; transition: all .13s; }
+      .mbtn.cancel { background: transparent; color: var(--d-txt); border: 1px solid rgba(255,255,255,.14); }
+      .mbtn.cancel:hover { background: var(--d-hover); }
+      .mbtn.confirm { background: var(--d-red); color: #fff; }
+      .mbtn.confirm:hover { background: #b83439; }
+      .mbtn.go { background: var(--d-green); color: #fff; }
+      .mbtn.go:hover { background: #1c8b4b; }
+
+      /* ---- profile editor ---- */
+      .pmodal { width: 480px; max-width: calc(100vw - 40px); background: var(--d-side); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.6); animation: cardIn .28s cubic-bezier(.2,.9,.3,1.15); max-height: calc(100vh - 60px); display: flex; flex-direction: column; }
+      #pm-hero { height: 110px; background: linear-gradient(120deg,#2b1d4d,#53307e 55%,#9b6bff); position: relative; flex: 0 0 auto; }
+      #pm-pfp { position: absolute; left: 18px; bottom: -30px; cursor: pointer; }
+      #pm-pfp .cam { position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; font-size: 13px; color: #fff; }
+      #pm-pfp:hover .cam { opacity: 1; }
+      .pm-body { padding: 40px 20px 20px; overflow-y: auto; }
+      .pm-row { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+      .pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      .swatches { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+      .swatch { width: 34px; height: 34px; border-radius: 8px; cursor: pointer; border: 2.5px solid transparent; transition: transform .12s; }
+      .swatch:hover { transform: scale(1.1); }
+      .swatch.on { border-color: #fff; }
+      .pm-btns { display: flex; gap: 10px; margin-top: 18px; }
+      .pm-hint { font-size: 12px; color: var(--d-dim); margin-top: 6px; }
+      #profile-err { color: #fa777c; font-size: 13px; min-height: 17px; margin-top: 6px; }
+
+      /* ---- toasts ---- */
+      #toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+      .toast { background: var(--d-rail); color: var(--d-txt); border-radius: 8px; padding: 10px 18px; font-size: 13.5px; box-shadow: 0 8px 28px rgba(0,0,0,.5); animation: toastIn .25s cubic-bezier(.2,.9,.3,1.2); border-left: 3px solid var(--d-blurple); max-width: 74vw; }
+      .toast.err { border-left-color: var(--d-red); }
+      .toast.ok { border-left-color: var(--d-green); }
+      @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+
+      /* scroll to bottom */
+      #jump { position: absolute; right: 22px; bottom: 92px; display: none; background: var(--d-blurple); color: #fff; border-radius: 50%; width: 42px; height: 42px; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 40; }
+      #jump.show { display: flex; }
+      #jump svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+      #msgs-wrap { position: relative; }
+    </style>
+  </head>
+
+  <body>
+    <!-- ============ auth ============ -->
+    <div class="view" id="auth">
+      <form class="auth-card" id="auth-form">
+        <div class="owner-pill" id="owner-note" hidden>&#9889; first account becomes the OWNER</div>
+        <h1 id="auth-title">Welcome back!</h1>
+        <div class="auth-sub" id="auth-sub">We're so excited to see you again!</div>
+        <div class="tabs">
+          <button type="button" id="tab-login" class="on">Log in</button>
+          <button type="button" id="tab-signup">Register</button>
+        </div>
+        <div class="fld">
+          <label>Username</label>
+          <input id="a-user" autocomplete="username" maxlength="20" placeholder="coolname_123" required />
+        </div>
+        <div class="fld" id="f-email" hidden>
+          <label>Email <span style="opacity:.6">(optional — used for recovery)</span></label>
+          <input id="a-email" type="email" autocomplete="email" placeholder="you@school.edu" />
+        </div>
+        <div class="fld">
+          <label>Password</label>
+          <input id="a-pass" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <div class="auth-err" id="auth-err"></div>
+        <button class="btn-blur" id="auth-go" type="submit">Log in</button>
+        <div class="auth-foot">By registering you agree to keep it chill. Impersonating <b>xeno</b> = instant ban.</div>
+      </form>
+    </div>
+
+    <!-- ============ ban screen ============ -->
+    <div class="view" id="ban">
+      <div class="ban-card">
+        <div class="ban-gavel">&#128296;</div>
+        <h1>You've been banned</h1>
+        <div class="ban-sub" id="ban-sub">You can no longer send messages or join the lounge.</div>
+        <div class="ban-note" id="ban-note" hidden></div>
+        <div class="ban-info">
+          <div class="row"><div class="k">Reason</div><div class="v" id="ban-reason">—</div></div>
+          <div class="row"><div class="k">Banned by</div><div class="v" id="ban-by">—</div></div>
+          <div class="row"><div class="k">Date</div><div class="v" id="ban-date">—</div></div>
+        </div>
+        <div class="auth-foot">Think this was a mistake? Ask the owner to unban you: <b>!unban yourname</b></div>
+      </div>
+    </div>
+
+    <!-- ============ app ============ -->
+    <div id="app">
+      <nav id="rail">
+        <div class="rail-logo" id="rail-logo" title="xeno home">X</div>
+        <div class="rail-sep"></div>
+        <div class="rail-orb" title="members online right now"><span class="n" id="rail-online">0</span><span class="l">ONLINE</span></div>
+      </nav>
+
+      <aside id="side">
+        <div id="side-head"><span class="spark">&#10024;</span> XENO LOUNGE</div>
+        <div id="chans">
+          <div class="chan-cat">Text channels</div>
+          <button class="chan active" id="chan-general"><span class="hash">#</span> general</button>
+          <div class="chan-cat">Info</div>
+          <button class="chan" id="chan-rules"><span class="hash">#</span> rules</button>
+        </div>
+        <div id="user-panel">
+          <div id="up-me" title="edit your profile">
+            <div class="avatar sz-32" id="up-pfp"><span id="up-letter">?</span><span class="status-dot"></span></div>
+            <div id="up-names">
+              <div id="up-name">...</div>
+              <div id="up-tag">online</div>
+            </div>
+          </div>
+          <button class="icon-btn" id="btn-profile" title="User settings — edit profile">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-logout" title="Log out">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main id="main">
+        <div id="chan-head">
+          <span class="hash-big">#</span>
+          <span id="chan-title">general</span>
+          <span id="chan-topic">the vibe lounge — talk anything</span>
+          <div id="head-right">
+            <input id="msg-search" placeholder="Search messages" />
+            <button class="icon-btn" id="btn-bell" title="Message sounds on/off">
+              <svg viewBox="0 0 24 24" id="bell-icon"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-members" title="Toggle member list">
+              <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="msgs-wrap">
+          <div id="msgs"></div>
+          <button id="jump" title="Jump to present"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+        </div>
+        <div id="typing"></div>
+        <form id="composer">
+          <div id="comp-box">
+            <button type="button" class="comp-btn" id="btn-emoji" title="Emoji">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <textarea id="comp-input" rows="1" placeholder="Message #general" maxlength="240"></textarea>
+            <button type="submit" class="comp-btn" id="comp-send" title="Send">
+              <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+          <div id="char-note"></div>
+        </form>
+      </main>
+
+      <aside id="members"></aside>
+    </div>
+
+    <!-- ============ emoji palette ============ -->
+    <div id="emoji-pop"></div>
+
+    <!-- ============ profile popcard ============ -->
+    <div class="overlay" id="pop-overlay">
+      <div class="popcard">
+        <div id="pop-banner"><div class="avatar sz-80" id="pop-pfp"></div></div>
+        <div id="pop-body">
+          <div class="pop-name-row">
+            <div id="pop-name">?</div>
+            <span id="pop-badge"></span>
+          </div>
+          <div id="pop-uname">@?</div>
+          <div id="pop-role"><span class="role-dot"></span><span id="pop-role-txt">member</span></div>
+          <div id="pop-sections"></div>
+          <div id="pop-baninfo" hidden class="banned-strip"></div>
+          <div id="pop-actions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ban flow (owner) ============ -->
+    <div class="overlay" id="banflow-overlay">
+      <div class="modal">
+        <h3>&#128296; Ban <span id="bf-name" style="color:#fa777c"></span></h3>
+        <div class="sub">They'll be kicked out instantly and can't log back in until you unban them.</div>
+        <div class="lbl">Reason (shown to them + in chat)</div>
+        <select id="bf-reason">
+          <option>Impersonating xeno</option>
+          <option>Spamming</option>
+          <option>Toxic / harassment</option>
+          <option>Inappropriate pfp or profile</option>
+          <option>Advertising</option>
+          <option>Racism or slurs</option>
+          <option>Ban evasion</option>
+          <option>Under 13</option>
+          <option>Making the chat unreadable</option>
+          <option>Other (explain below)</option>
+        </select>
+        <div class="lbl">Message to send them (optional)</div>
+        <textarea id="bf-note" maxlength="240" placeholder="e.g. we saw the fake xeno account bro &#128187; appeal with a real email"></textarea>
+        <div class="modal-btns">
+          <button class="mbtn cancel" id="bf-cancel" type="button">Cancel</button>
+          <button class="mbtn confirm" id="bf-go" type="button">Ban user</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ profile editor ============ -->
+    <div class="overlay" id="profile-overlay">
+      <div class="pmodal">
+        <div id="pm-hero">
+          <div class="avatar sz-80" id="pm-pfp"><span class="cam">CHANGE<br />AVATAR</span></div>
+        </div>
+        <div class="pm-body">
+          <div class="pm-row">
+            <div>
+              <div id="pm-uname" style="font-weight:800;color:var(--d-headings);font-size:19px">@?</div>
+              <div id="pm-joined" style="font-size:12px;color:var(--d-dim)"></div>
+            </div>
+          </div>
+          <div class="pm-grid">
+            <div class="fld" style="margin:0">
+              <label>Display name</label>
+              <input id="p-display" maxlength="24" placeholder="what people see" />
+              <div class="pm-hint">must be unique — faking "xeno" is a ban</div>
+            </div>
+            <div class="fld" style="margin:0">
+              <label>Hobbies</label>
+              <input id="p-hobbies" maxlength="200" placeholder="hoops, tiktok, games" />
+            </div>
+          </div>
+          <div class="fld" style="margin-top:12px">
+            <label>Bio</label>
+            <textarea id="p-bio" maxlength="200" rows="2" style="background:var(--d-rail);border:1px solid rgba(0,0,0,.5);color:var(--d-txt);border-radius:5px;padding:10px;font-size:14px;outline:none;resize:vertical"></textarea>
+          </div>
+          <div class="fld" style="margin-top:12px">
+            <label>Favorite games</label>
+            <input id="p-games" maxlength="200" placeholder="slope, eaglercraft, 2048" />
+          </div>
+          <div class="fld" style="margin-top:12px">
+            <label>Profile banner</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="mbtn cancel" id="btn-bg" style="flex:0 0 auto">Upload image</button>
+              <div class="swatches" id="bg-swatches"></div>
+            </div>
+          </div>
+          <div id="profile-err"></div>
+          <div class="pm-btns">
+            <button type="button" class="mbtn cancel" id="pm-cancel">Cancel</button>
+            <button type="button" class="mbtn go" id="pm-save">Save profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="file-pfp" accept="image/*" hidden />
+    <input type="file" id="file-bg" accept="image/*" hidden />
+    <div id="toasts"></div>
+
+    <script src="/scripts/chat.js"></script>
+  </body>
+</html>

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+        <head>
+                <meta charset="UTF-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <title>xeno</title>
+                <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+                <link rel="stylesheet" href="/styles/styles.css" />
+                <script src="/scramjet/scramjet.js"></script>
+                <script src="/controller/controller.api.js"></script>
+        </head>
+
+        <body>
+                <div id="loading">booting xeno...</div>
+
+                <div class="app">
+                        <!-- ============ sidebar ============ -->
+                        <aside class="sidebar">
+                                <div class="side-group">
+                                        <button class="side-btn active" data-fx aria-label="Home">
+                                                <svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20Z"/><path d="M9 21.5v-8h6v8"/></svg>
+                                        </button>
+                                        <button class="side-btn" id="side-games" data-fx aria-label="Games" title="Games">
+                                                <svg viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+                                        </button>
+                                        <button class="side-btn" id="side-music" data-fx aria-label="Music" title="Music">
+                                                <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                        </button>
+                                        <button class="side-btn" id="side-movies" data-fx aria-label="Movies & TV" title="Movies & TV">
+                                                <svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M2.5 9h4.5M17 9h4.5M2.5 15h4.5M17 15h4.5"/></svg>
+                                        </button>
+                                        <button class="side-btn" id="side-ai" data-fx aria-label="xeno ai" title="xeno ai">
+                                                <svg viewBox="0 0 24 24"><path d="M12 3l2 5.1L19 10l-5 1.9L12 17l-2-5.1L5 10l5-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+                                        </button>
+                                        <button class="side-btn" id="side-chat" data-fx aria-label="Chatroom" title="Chatroom">
+                                                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                                <span class="side-dot" id="chat-dot" hidden></span>
+                                        </button>
+                                </div>
+                                <div class="side-group bottom">
+                                        <button class="side-btn" id="side-account" data-fx aria-label="Your profile" title="Your profile">
+                                                <svg viewBox="0 0 24 24" id="account-svg"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                                <img id="account-pfp" alt="" hidden />
+                                                <span class="side-dot" id="account-dot" hidden></span>
+                                        </button>
+                                        <button class="side-btn" id="side-changelog" data-fx aria-label="What's new" title="What's new in this version">
+                                                <svg viewBox="0 0 24 24"><path d="m9.9 2.6 1.5 3.4 3.4 1.5-3.4 1.5-1.5 3.4-1.5-3.4L5 7.5 8.4 6Z"/><path d="m18 11 .9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/><path d="m11.2 15 .7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7Z"/></svg>
+                                                <span class="side-dot" id="changelog-dot" hidden></span>
+                                        </button>
+                                        <button class="side-btn" id="side-settings" data-fx aria-label="Settings" title="Settings">
+                                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                        </button>
+                                </div>
+                        </aside>
+
+                        <!-- ============ main stage ============ -->
+                        <main class="stage">
+                                <div class="chrome">
+                                        <div class="tabstrip" id="tabstrip">
+                                                <button class="tab-add" id="btn-newtab" data-fx aria-label="New tab" title="New tab">
+                                                        <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                                                </button>
+                                        </div>
+
+                                        <div class="toolbar">
+                                                <div class="nav-cluster">
+                                                        <button id="btn-back" class="chrome-btn" data-fx aria-label="Back">
+                                                                <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                                                        </button>
+                                                        <button id="btn-forward" class="chrome-btn" data-fx aria-label="Forward">
+                                                                <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                                        </button>
+                                                        <button id="btn-reload" class="chrome-btn" data-fx aria-label="Reload">
+                                                                <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                                                        </button>
+                                                </div>
+
+                                                <form id="omnibox-form" class="omnibox" autocomplete="off">
+                                                        <svg class="lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                                        <input
+                                                                id="omnibox-input"
+                                                                type="text"
+                                                                value="xeno://home"
+                                                                spellcheck="false"
+                                                                autocomplete="off"
+                                                                aria-label="Search or enter address"
+                                                        />
+                                                        <button type="button" id="btn-star" class="omni-star" title="Bookmark this page" aria-label="Bookmark this page">
+                                                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                                        </button>
+                                                </form>
+
+                                                <div class="media" data-fx id="media-widget" title="Music">
+                                                        <span class="media-art" aria-hidden="true">
+                                                                <svg class="media-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                                                <img id="media-art" alt="" hidden />
+                                                                <span class="media-art-shine"></span>
+                                                                <span class="media-eq" id="media-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+                                                        </span>
+                                                        <span class="media-label" id="media-label">Nothing playing</span>
+                                                        <div class="media-controls">
+                                                                <button type="button" class="media-ctl" id="media-prev" aria-label="Previous song" title="Previous">
+                                                                        <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                                                                </button>
+                                                                <button type="button" class="media-ctl" id="media-play" aria-label="Play or pause" title="Play / pause">
+                                                                        <svg id="media-play-ic" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                                                </button>
+                                                                <button type="button" class="media-ctl" id="media-next" aria-label="Next song" title="Next">
+                                                                        <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                                                                </button>
+                                                        </div>
+                                                </div>
+
+                                                <div class="right-icons">
+                                                        <button class="chrome-btn" data-fx aria-label="Panel">
+                                                                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>
+                                                        </button>
+                                                        <button class="chrome-btn" data-fx aria-label="Open">
+                                                                <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                                        </button>
+                                                        <button class="chrome-btn" data-fx aria-label="Fullscreen">
+                                                                <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                                        </button>
+                                                </div>
+                                        </div>
+
+                                        <div class="bookmarks-bar" id="bookmarks-bar">
+                                                <button class="bm-add" id="bm-add" title="Add a bookmark">
+                                                        <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                                                        <span>Add bookmark</span>
+                                                </button>
+                                                <div class="bm-list" id="bm-list"></div>
+                                        </div>
+                                </div>
+
+                                <div class="content" id="content"></div>
+                        </main>
+                </div>
+
+                <div id="page-info"></div>
+
+                <!-- add bookmark dialog -->
+                <div class="modal-overlay" id="bm-modal" hidden>
+                        <div class="modal" role="dialog" aria-label="New bookmark">
+                                <div class="modal-title">New bookmark</div>
+                                <label class="modal-field">
+                                        <span>Link</span>
+                                        <input id="bm-url" type="text" placeholder="example.com or https://example.com" spellcheck="false" autocomplete="off" />
+                                </label>
+                                <label class="modal-field">
+                                        <span>Name</span>
+                                        <input id="bm-name" type="text" placeholder="My site" spellcheck="false" autocomplete="off" />
+                                </label>
+                                <div class="modal-hint" id="bm-hint">the icon is found automatically</div>
+                                <div class="modal-actions">
+                                        <button class="modal-btn" id="bm-cancel" type="button">Cancel</button>
+                                        <button class="modal-btn primary" id="bm-save" type="button" disabled>Done</button>
+                                </div>
+                        </div>
+                </div>
+
+                <!-- bookmark right-click menu -->
+                <div class="ctx-menu" id="ctx-menu" hidden>
+                        <button class="ctx-item" id="ctx-open">Open in new tab</button>
+                        <button class="ctx-item danger" id="ctx-delete">Delete</button>
+                </div>
+
+                <!-- ================= settings ================= -->
+                <div class="settings-overlay" id="settings-overlay" hidden>
+                        <div class="settings" role="dialog" aria-label="Settings">
+                                <aside class="set-side">
+                                        <div class="set-heading">Settings</div>
+                                        <button class="set-nav active" data-pane="appearance">
+                                                <svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                                                Appearance
+                                        </button>
+                                        <button class="set-nav" data-pane="search">
+                                                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                                                Search
+                                        </button>
+                                        <button class="set-nav" data-pane="proxy">
+                                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                                Proxy
+                                        </button>
+                                        <button class="set-nav" data-pane="cloaking">
+                                                <svg viewBox="0 0 24 24"><path d="M17.5 17.5 22 22"/><path d="m2 22 4.5-4.5"/><path d="m5 5 7-3 7 3v6.5c0 4.5-2.5 8-7 10-4.5-2-7-5.5-7-10Z"/><path d="m9.5 9.5 5 5"/><path d="m14.5 9.5-5 5"/></svg>
+                                                Cloaking
+                                        </button>
+                                        <button class="set-nav" data-pane="data">
+                                                <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                                                Data
+                                        </button>
+                                        <button class="set-nav" data-pane="dev">
+                                                <svg viewBox="0 0 24 24"><path d="m14 7 3 3-3 3"/><path d="M10 9 7 12l3 3"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+                                                Dev
+                                        </button>
+                                        <button class="set-nav" data-pane="legal">
+                                                <svg viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                                                Legal
+                                        </button>
+                                        <button class="set-nav" data-pane="about">
+                                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                                                About
+                                        </button>
+                                        <div class="set-ver">
+                                                <div class="set-ver-name">xeno v1.4</div>
+                                                <div class="set-ver-sub">scramjet 2.0.67-alpha.2</div>
+                                        </div>
+                                </aside>
+
+                                <section class="set-body">
+                                        <header class="set-head">
+                                                <h2 id="set-title">Appearance</h2>
+                                                <button class="set-close" id="set-close" aria-label="Close settings">
+                                                        <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                                </button>
+                                        </header>
+
+                                        <div class="set-pane" data-pane="appearance">
+                                                <h3 class="set-h3">Theme</h3>
+                                                <div class="theme-grid" id="theme-grid"></div>
+
+                                                <h3 class="set-h3">Custom theme</h3>
+                                                <div class="set-row">
+                                                        <div class="set-field">
+                                                                <span>Accent color</span>
+                                                                <input type="color" id="custom-accent" value="#8f6bff" />
+                                                        </div>
+                                                        <div class="set-field">
+                                                                <span>Base</span>
+                                                                <select id="custom-base">
+                                                                        <option value="dark">Dark</option>
+                                                                        <option value="light">Light</option>
+                                                                </select>
+                                                        </div>
+                                                        <button class="set-btn" id="custom-apply">Use custom</button>
+                                                </div>
+                                                <p class="set-note">Picking a color and hitting “Use custom” makes a theme of your own.</p>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="search" hidden>
+                                                <h3 class="set-h3">Search engine</h3>
+                                                <div class="pick-grid" id="engine-grid"></div>
+                                                <h3 class="set-h3">Bookmarks</h3>
+                                                <label class="set-row set-row-tight">
+                                                        <div class="set-field">
+                                                                <span>Open bookmarks in</span>
+                                                                <select id="bm-open-mode">
+                                                                        <option value="current">Current tab</option>
+                                                                        <option value="new">New tab</option>
+                                                                </select>
+                                                        </div>
+                                                </label>
+                                                <p class="set-note">Applies to clicking bookmarks in the bar. Middle-click always opens a new tab.</p>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="proxy" hidden>
+                                                <h3 class="set-h3">Connection</h3>
+                                                <div class="kv" id="proxy-kv"></div>
+                                                <h3 class="set-h3">Service worker</h3>
+                                                <div class="kv" id="sw-kv"></div>
+                                                <button class="set-btn" id="btn-restart">Restart xeno</button>
+                                                <p class="set-note">The proxy core is an untouched official Scramjet build — it can’t be changed from here, and that’s the point.</p>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="cloaking" hidden>
+                                                <h3 class="set-h3">Tab disguise</h3>
+                                                <div class="pick-grid" id="cloak-grid"></div>
+
+                                                <h3 class="set-h3">Auto cover frame</h3>
+                                                <p class="set-note">On first click or keypress, opens the site in a disguised about:blank tab and sends this tab to your panic URL.</p>
+                                                <label class="toggle-row">
+                                                        <input type="checkbox" id="cloak-autocover" />
+                                                        <span class="tgl"></span>
+                                                        <em>Enable auto cover frame</em>
+                                                </label>
+
+                                                <h3 class="set-h3">Confirm before leave</h3>
+                                                <label class="toggle-row">
+                                                        <input type="checkbox" id="cloak-confirmleave" />
+                                                        <span class="tgl"></span>
+                                                        <em>Show browser warning when closing the tab</em>
+                                                </label>
+
+                                                <h3 class="set-h3">Disguise when unfocused</h3>
+                                                <p class="set-note">The moment xeno loses focus (like when you switch tabs) the tab title and icon swap to the disguise. Switch back and it restores.</p>
+                                                <label class="toggle-row">
+                                                        <input type="checkbox" id="cloak-blur" />
+                                                        <span class="tgl"></span>
+                                                        <em>Disguise when the window loses focus</em>
+                                                </label>
+
+                                                <h3 class="set-h3">Panic key</h3>
+                                                <p class="set-note">Press the panic key anywhere to instantly open the cover and jump to your panic URL.</p>
+                                                <div class="set-row">
+                                                        <div class="set-field">
+                                                                <span>Key</span>
+                                                                <input type="text" id="cloak-panic-key" readonly placeholder="`" />
+                                                        </div>
+                                                        <div class="set-field grow">
+                                                                <span>Panic URL</span>
+                                                                <input type="text" id="cloak-panic-url" spellcheck="false" autocomplete="off" />
+                                                        </div>
+                                                </div>
+
+                                                <h3 class="set-h3">Open in about:blank</h3>
+                                                <p class="set-note">Launches xeno inside a borderless about:blank window with the disguise already applied. Nothing in the address bar.</p>
+                                                <button class="set-btn" id="cloak-launch">Launch cloaked window</button>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="data" hidden>
+                                                <h3 class="set-h3">Your stuff</h3>
+                                                <div class="kv" id="data-kv"></div>
+                                                <div class="set-row">
+                                                        <button class="set-btn" id="data-export">Export data</button>
+                                                        <button class="set-btn" id="data-import">Import data</button>
+                                                        <input type="file" id="data-import-file" accept="application/json" hidden />
+                                                </div>
+                                                <h3 class="set-h3 danger-h">Danger zone</h3>
+                                                <div class="set-row">
+                                                        <button class="set-btn danger" id="data-clear-bm">Clear bookmarks</button>
+                                                        <button class="set-btn danger" id="data-clear-votes">Reset game votes</button>
+                                                        <button class="set-btn danger" id="data-clear-recent">Clear recent games</button>
+                                                        <button class="set-btn danger" id="data-clear-session">Clear tabs session</button>
+                                                </div>
+                                                <div class="set-row">
+                                                        <button class="set-btn danger solid" id="data-erase">Erase everything</button>
+                                                </div>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="dev" hidden>
+                                                <h3 class="set-h3">Interface</h3>
+                                                <label class="toggle-row">
+                                                        <input type="checkbox" id="dev-timing" />
+                                                        <span class="tgl"></span>
+                                                        <em>Show page load timing</em>
+                                                </label>
+                                                <h3 class="set-h3">Diagnostics</h3>
+                                                <div class="kv" id="dev-kv"></div>
+                                                <div class="set-row">
+                                                        <button class="set-btn" id="dev-copy">Copy debug info</button>
+                                                </div>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="legal" hidden>
+                                                <h3 class="set-h3">The boring but important part</h3>
+                                                <div class="legal">
+                                                        <p>xeno is a tiny browser shell built for learning and personal privacy. It wraps an official, unmodified build of Scramjet, an open-source web proxy (AGPL-3.0).</p>
+                                                        <p>None of the games, sites or services reachable through xeno are hosted here or affiliated with xeno. They belong to their respective owners and are loaded exactly as your browser would load them — just relayed.</p>
+                                                        <p>You are responsible for how you use this. Don’t use xeno to break rules, laws, or your school’s acceptable-use policy. Be smart about when and where you open it.</p>
+                                                </div>
+                                        </div>
+
+                                        <div class="set-pane" data-pane="about" hidden>
+                                                <div class="about">
+                                                        <div class="about-logo">xeno</div>
+                                                        <div class="about-tag">a clean web proxy powered by an untouched official Scramjet build</div>
+                                                        <div class="kv" id="about-kv"></div>
+                                                        <p class="set-note">Made with <span class="heart">&lt;3</span> — tabs, bookmarks, games, cloaking and a serious amount of pink.</p>
+                                                </div>
+                                        </div>
+                                </section>
+                        </div>
+                </div>
+
+                <!-- ================= what's new / changelog ================= -->
+                <div class="changelog-overlay" id="changelog-overlay" hidden>
+                        <div class="changelog-card" role="dialog" aria-label="What's new">
+                                <header class="cl-head">
+                                        <div>
+                                                <div class="cl-title">What's new in xeno</div>
+                                                <div class="cl-sub" id="cl-sub">v1.2</div>
+                                        </div>
+                                        <button class="set-close" id="cl-close" aria-label="Close">
+                                                <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                        </button>
+                                </header>
+                                <div class="cl-body" id="cl-body"></div>
+                        </div>
+                </div>
+
+                <script src="/scripts/app.js" defer></script>
+        </body>
+</html>

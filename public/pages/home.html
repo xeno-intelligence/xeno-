@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+        <head>
+                <meta charset="UTF-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <title>xeno</title>
+                <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+                <link rel="stylesheet" href="/styles/styles.css" />
+                <style>
+                :root {
+                        --bg: #121016;
+                        --surface: rgba(255, 255, 255, 0.045);
+                        --surface-strong: rgba(255, 255, 255, 0.08);
+                        --line: rgba(255, 255, 255, 0.07);
+                        --txt: #eceaf1;
+                        --txt-dim: #8f8a9b;
+                        --accent: #8f6bff;
+                }
+
+                html,
+                body {
+                        height: 100%;
+                        overflow: hidden;
+                }
+
+                body.home {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        background:
+                                radial-gradient(circle, rgba(255, 255, 255, 0.028) 1px, transparent 1.4px)
+                                        0 0 / 26px 26px,
+                                var(--bg);
+                        gap: 0;
+                }
+
+                /* ---------------- logo ---------------- */
+                .logo {
+                        position: relative;
+                        font-family: "Fredoka", system-ui, sans-serif;
+                        font-weight: 600;
+                        font-size: clamp(64px, 9.5vw, 108px);
+                        line-height: 1;
+                        letter-spacing: 0.005em;
+                        background: linear-gradient(
+                                180deg,
+                                color-mix(in srgb, var(--accent) 25%, #fff) 4%,
+                                color-mix(in srgb, var(--accent) 60%, #fff) 38%,
+                                var(--accent) 96%
+                        );
+                        -webkit-background-clip: text;
+                        background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                        color: transparent;
+                        filter: drop-shadow(0 0 20px color-mix(in srgb, var(--accent) 38%, transparent))
+                                drop-shadow(0 6px 44px color-mix(in srgb, var(--accent) 20%, transparent));
+                        padding: 0 18px 10px;
+                        cursor: default;
+                        user-select: none;
+                }
+
+                /* ---------------- msg of the minute ---------------- */
+                .motm {
+                        margin-top: 13px;
+                        height: 20px;
+                        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                        font-size: 13.5px;
+                        color: var(--txt-dim);
+                        opacity: 0.9;
+                        transition: opacity 0.45s ease;
+                        text-align: center;
+                        max-width: 86vw;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                        cursor: default;
+                        user-select: none;
+                }
+
+                .motm.fading {
+                        opacity: 0;
+                }
+
+                .motm a {
+                        color: color-mix(in srgb, var(--accent) 72%, #fff);
+                        text-decoration: none;
+                        border-bottom: 1px dotted color-mix(in srgb, var(--accent) 45%, transparent);
+                        cursor: pointer;
+                        user-select: text;
+                }
+
+                .motm a:hover {
+                        border-bottom-color: var(--accent);
+                        color: var(--accent);
+                }
+
+                /* ---------------- search ---------------- */
+                .search {
+                        margin-top: 14px;
+                        width: min(385px, 86vw);
+                        display: flex;
+                        align-items: center;
+                        gap: 11px;
+                        height: 43px;
+                        padding: 0 16px;
+                        background: var(--surface);
+                        border: 1px solid var(--line);
+                        border-radius: 12px;
+                        transition:
+                                border-color 0.18s ease,
+                                background 0.18s ease,
+                                box-shadow 0.18s ease;
+                }
+
+                .search:focus-within {
+                        border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+                        background: var(--surface-strong);
+                        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 7%, transparent);
+                }
+
+                .search svg {
+                        width: 16px;
+                        height: 16px;
+                        flex: 0 0 auto;
+                        fill: none;
+                        stroke: var(--txt-dim);
+                        stroke-width: 2.2;
+                        stroke-linecap: round;
+                }
+
+                .search input {
+                        flex: 1;
+                        min-width: 0;
+                        background: transparent;
+                        border: 0;
+                        outline: none;
+                        color: var(--txt);
+                        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                        font-size: 14px;
+                }
+
+                .search input::placeholder {
+                        color: var(--txt-dim);
+                }
+
+                /* ---------------- app row ---------------- */
+                .apps {
+                        margin-top: 30px;
+                        display: flex;
+                        align-items: flex-start;
+                        gap: 26px;
+                        flex-wrap: wrap;
+                        justify-content: center;
+                        padding: 0 16px;
+                }
+
+                .app-btn {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 9px;
+                        background: transparent;
+                        border: 0;
+                        cursor: pointer;
+                        font-family: inherit;
+                        color: var(--txt);
+                }
+
+                .app-btn .bubble {
+                        width: 54px;
+                        height: 54px;
+                        border-radius: 50%;
+                        background: var(--surface);
+                        border: 1px solid var(--line);
+                        display: grid;
+                        place-items: center;
+                        transition:
+                                background 0.16s ease,
+                                border-color 0.16s ease,
+                                transform 0.16s ease;
+                }
+
+                .app-btn:hover .bubble {
+                        background: var(--surface-strong);
+                        border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+                        transform: translateY(-2px);
+                }
+
+                .app-btn:active .bubble {
+                        transform: scale(0.88);
+                }
+
+                .app-btn svg {
+                        width: 21px;
+                        height: 21px;
+                        fill: none;
+                        stroke: var(--txt);
+                        stroke-width: 1.8;
+                        stroke-linecap: round;
+                        stroke-linejoin: round;
+                }
+
+                .app-btn .label {
+                        font-family: system-ui, sans-serif;
+                        font-size: 12.5px;
+                        color: color-mix(in srgb, var(--txt) 78%, transparent);
+                }
+
+                /* ---------------- live chat ticker ---------------- */
+                .ticker-wrap {
+                        position: absolute;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        padding: 14px 0 18px;
+                        opacity: 0;
+                        transform: translateY(8px);
+                        transition:
+                                opacity 0.6s ease,
+                                transform 0.6s ease;
+                        pointer-events: none;
+                }
+                .ticker-wrap.show {
+                        opacity: 1;
+                        transform: translateY(0);
+                        pointer-events: auto;
+                }
+                .ticker-head {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        justify-content: center;
+                        margin-bottom: 10px;
+                        font-size: 11.5px;
+                        font-weight: 700;
+                        letter-spacing: 0.14em;
+                        text-transform: uppercase;
+                        color: var(--txt-dim);
+                }
+                .ticker-head .live-dot {
+                        width: 7px;
+                        height: 7px;
+                        border-radius: 50%;
+                        background: #35d07f;
+                        box-shadow: 0 0 10px rgba(53, 208, 127, 0.9);
+                        animation: livepulse 2s ease-in-out infinite;
+                }
+                @keyframes livepulse {
+                        0%,
+                        100% {
+                                opacity: 1;
+                        }
+                        50% {
+                                opacity: 0.35;
+                        }
+                }
+                .ticker-head .linkish {
+                        cursor: pointer;
+                        color: color-mix(in srgb, var(--accent) 72%, #fff);
+                }
+                .ticker-head .linkish:hover {
+                        color: var(--accent);
+                }
+                .ticker {
+                        overflow: hidden;
+                        width: 100%;
+                        -webkit-mask-image: linear-gradient(
+                                90deg,
+                                transparent,
+                                #000 7%,
+                                #000 93%,
+                                transparent
+                        );
+                        mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+                }
+                .ticker-inner {
+                        display: flex;
+                        width: max-content;
+                }
+                .ticker-track {
+                        display: flex;
+                        gap: 14px;
+                        padding-right: 14px;
+                        animation: tickerscroll var(--tick-dur, 48s) linear infinite;
+                }
+                .ticker:hover .ticker-track {
+                        animation-play-state: paused;
+                }
+                @keyframes tickerscroll {
+                        to {
+                                transform: translateX(-100%);
+                        }
+                }
+                .tcard {
+                        width: 300px;
+                        flex: 0 0 auto;
+                        display: flex;
+                        gap: 12px;
+                        align-items: flex-start;
+                        background: var(--surface);
+                        border: 1px solid var(--line);
+                        border-radius: 14px;
+                        padding: 13px 15px;
+                        cursor: pointer;
+                        transition:
+                                background 0.15s ease,
+                                border-color 0.15s ease,
+                                transform 0.15s ease;
+                }
+                .tcard:hover {
+                        background: var(--surface-strong);
+                        border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+                        transform: translateY(-2px);
+                }
+                .tcard .tp {
+                        width: 38px;
+                        height: 38px;
+                        border-radius: 50%;
+                        background: var(--surface-strong);
+                        display: grid;
+                        place-items: center;
+                        font-weight: 700;
+                        font-size: 15px;
+                        color: var(--txt-dim);
+                        overflow: hidden;
+                        flex: 0 0 auto;
+                }
+                .tcard .tp img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                }
+                .tcard .tc {
+                        min-width: 0;
+                        flex: 1;
+                }
+                .tcard .tn {
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        font-size: 12.5px;
+                        font-weight: 700;
+                        margin-bottom: 3px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                }
+                .tcard .tn .tname {
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        max-width: 120px;
+                }
+                .tcard .tn .ttag {
+                        font-size: 10px;
+                        font-weight: 800;
+                        letter-spacing: 0.06em;
+                        color: color-mix(in srgb, var(--accent) 75%, #fff);
+                        white-space: nowrap;
+                }
+                .tcard .tn .ttag.owner {
+                        color: #ffd76a;
+                        text-shadow: 0 0 12px rgba(255, 215, 106, 0.5);
+                }
+                .tcard .tm {
+                        font-size: 12.5px;
+                        line-height: 1.45;
+                        color: color-mix(in srgb, var(--txt) 82%, transparent);
+                        display: -webkit-box;
+                        -webkit-line-clamp: 2;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                        word-break: break-word;
+                }
+                .tcard .ttime {
+                        font-size: 10px;
+                        color: var(--txt-dim);
+                        margin-top: 4px;
+                }
+                .ticker-invite {
+                        width: auto;
+                }
+                .ticker-invite .ti-main {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                }
+                .ticker-invite svg {
+                        width: 18px;
+                        height: 18px;
+                        fill: none;
+                        stroke: var(--accent);
+                        stroke-width: 2;
+                        stroke-linecap: round;
+                        stroke-linejoin: round;
+                }
+                .ticker-invite .ti-title {
+                        font-size: 13px;
+                        font-weight: 700;
+                }
+                .ticker-invite .ti-sub {
+                        font-size: 11.5px;
+                        color: var(--txt-dim);
+                        margin-top: 2px;
+                }
+                </style>
+                <script>
+                        /* apply the persisted theme vars instantly (before first paint) */
+                        (function () {
+                                try {
+                                        var vars = JSON.parse(
+                                                localStorage.getItem("xeno:theme:vars:v1") || "null"
+                                        );
+                                        if (vars && typeof vars === "object") {
+                                                var map = {
+                                                        bg: "--bg",
+                                                        surface: "--surface",
+                                                        surfaceStrong: "--surface-strong",
+                                                        line: "--line",
+                                                        txt: "--txt",
+                                                        txtDim: "--txt-dim",
+                                                        accent: "--accent",
+                                                };
+                                                for (var k in map) {
+                                                        if (vars[k])
+                                                                document.documentElement.style.setProperty(
+                                                                        map[k],
+                                                                        vars[k]
+                                                                );
+                                                }
+                                        }
+                                } catch (e) {}
+                        })();
+                </script>
+        </head>
+
+        <body class="home">
+                <h1 class="logo">xeno</h1>
+
+                <div class="motm" id="motm" title="msg of the minute"></div>
+
+                <form class="search" id="search">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        <input
+                                type="text"
+                                id="q"
+                                placeholder="Search for anything!"
+                                spellcheck="false"
+                                autocomplete="off"
+                                autofocus
+                        />
+                </form>
+
+                <div class="apps">
+                        <button class="app-btn" data-fx id="app-games" title="Play games">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+                                </span>
+                                <span class="label">Games</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-ai" title="Open xeno ai">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><path d="M12 3l2 5.1L19 10l-5 1.9L12 17l-2-5.1L5 10l5-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+                                </span>
+                                <span class="label">AI</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-movies" title="Watch movies & TV">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><path d="M4 11h16a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z"/><path d="m6.5 10.5 2-4.5"/><path d="m11.5 10.5 2-4.5"/><path d="m16.5 10.5 2-4.5"/></svg>
+                                </span>
+                                <span class="label">Movies</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-music" title="Listen to music">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                </span>
+                                <span class="label">Music</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-chat" title="Open the chatroom">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                </span>
+                                <span class="label">Chat</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-add" title="New tab">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                                </span>
+                                <span class="label">Add</span>
+                        </button>
+
+                        <button class="app-btn" data-fx id="app-all" title="All apps">
+                                <span class="bubble">
+                                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                                </span>
+                                <span class="label">All Apps</span>
+                        </button>
+                </div>
+
+                <!-- live chatroom ticker -->
+                <div class="ticker-wrap" id="ticker-wrap">
+                        <div class="ticker-head">
+                                <span class="live-dot"></span>
+                                <span id="ticker-label">chatroom</span>
+                                <span id="ticker-online"></span>
+                                <span class="linkish" id="ticker-open">open chat →</span>
+                        </div>
+                        <div class="ticker">
+                                <div class="ticker-inner" id="ticker-inner"></div>
+                        </div>
+                </div>
+
+                <script src="/scripts/msgs.js"></script>
+                <script>
+                        /* live theme updates pushed by the parent app */
+                        window.addEventListener("message", (e) => {
+                                const d = e.data;
+                                if (!d || typeof d !== "object" || d.type !== "xeno:theme") return;
+                                const map = {
+                                        bg: "--bg",
+                                        surface: "--surface",
+                                        surfaceStrong: "--surface-strong",
+                                        line: "--line",
+                                        txt: "--txt",
+                                        txtDim: "--txt-dim",
+                                        accent: "--accent",
+                                };
+                                for (const k in map) {
+                                        if (d.vars && d.vars[k])
+                                                document.documentElement.style.setProperty(map[k], d.vars[k]);
+                                }
+                        });
+
+                        /* press animation for the inert app bubbles */
+                        document.querySelectorAll("[data-fx]").forEach((el) => {
+                                el.addEventListener("click", (e) => {
+                                        e.preventDefault();
+                                        el.classList.remove("fx-press");
+                                        void el.offsetWidth;
+                                        el.classList.add("fx-press");
+                                });
+                                el.addEventListener("animationend", () =>
+                                        el.classList.remove("fx-press")
+                                );
+                        });
+
+                        /* app chips open their pages */
+                        document.getElementById("app-games").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openGames" }, "*");
+                        });
+                        document.getElementById("app-music").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openMusic" }, "*");
+                        });
+                        document.getElementById("app-movies").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openMovies" }, "*");
+                        });
+                        document.getElementById("app-ai").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openAi" }, "*");
+                        });
+                        document.getElementById("app-chat").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openChat" }, "*");
+                        });
+                        document.getElementById("ticker-open").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:openChat" }, "*");
+                        });
+                        document.getElementById("app-add").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:newTab" }, "*");
+                        });
+                        document.getElementById("app-all").addEventListener("click", () => {
+                                parent.postMessage({ type: "xeno:palette" }, "*");
+                        });
+
+                        document.getElementById("search").addEventListener("submit", (e) => {
+                                e.preventDefault();
+                                const raw = document.getElementById("q").value.trim();
+                                if (!raw) return;
+                                parent.postMessage({ type: "xeno:navigate", raw }, "*");
+                                document.getElementById("q").value = "";
+                        });
+
+                        /* ------- msg of the minute (1070 msgs) ------- */
+                        const MOTM_MSGS = window.XENO_MSGS || [{ text: "yo" }];
+                        const motm = document.getElementById("motm");
+                        let motmIdx = Math.floor(Math.random() * MOTM_MSGS.length);
+
+                        function renderMotm() {
+                                const m = MOTM_MSGS[motmIdx];
+                                motm.textContent = "";
+                                const span = document.createElement("span");
+                                span.textContent = m.text;
+                                motm.appendChild(span);
+                                if (m.link) {
+                                        const a = document.createElement("a");
+                                        a.textContent = m.link;
+                                        a.title = "open through xeno";
+                                        a.addEventListener("click", (e) => {
+                                                e.preventDefault();
+                                                parent.postMessage(
+                                                        { type: "xeno:navigate", raw: m.link },
+                                                        "*"
+                                                );
+                                        });
+                                        motm.appendChild(a);
+                                }
+                        }
+
+                        renderMotm();
+                        setInterval(() => {
+                                motmIdx = (motmIdx + 1) % MOTM_MSGS.length;
+                                motm.classList.add("fading");
+                                setTimeout(() => {
+                                        renderMotm();
+                                        motm.classList.remove("fading");
+                                }, 450);
+                        }, 60000);
+
+                        /* ------- live chatroom ticker ------- */
+                        const MAX_CARDS = 12;
+                        const inner = document.getElementById("ticker-inner");
+                        const wrap = document.getElementById("ticker-wrap");
+                        let tracks = [];
+                        let lastTs = 0;
+
+                        function timeAgo(ts) {
+                                const s = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+                                if (s < 60) return s + "s ago";
+                                const m = Math.floor(s / 60);
+                                if (m < 60) return m + "m ago";
+                                const h = Math.floor(m / 60);
+                                if (h < 24) return h + "h ago";
+                                return Math.floor(h / 24) + "d ago";
+                        }
+
+                        function makeCard(m, invite) {
+                                const card = document.createElement("div");
+                                card.className = "tcard" + (invite ? " ticker-invite" : "");
+                                if (invite) {
+                                        const main = document.createElement("div");
+                                        main.className = "ti-main";
+                                        main.innerHTML =
+                                                '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+                                        const tx = document.createElement("div");
+                                        const t1 = document.createElement("div");
+                                        t1.className = "ti-title";
+                                        t1.textContent = "the chatroom is quiet…";
+                                        const t2 = document.createElement("div");
+                                        t2.className = "ti-sub";
+                                        t2.textContent = "be the first to say something";
+                                        tx.appendChild(t1);
+                                        tx.appendChild(t2);
+                                        main.appendChild(tx);
+                                        card.appendChild(main);
+                                        card.addEventListener("click", () =>
+                                                parent.postMessage({ type: "xeno:openChat" }, "*")
+                                        );
+                                        return card;
+                                }
+                                const pfp = document.createElement("div");
+                                pfp.className = "tp";
+                                if (m.pfp) {
+                                        const img = document.createElement("img");
+                                        img.src = m.pfp;
+                                        img.alt = "";
+                                        pfp.appendChild(img);
+                                } else {
+                                        pfp.textContent = (m.name || "?").trim()[0]?.toUpperCase() || "?";
+                                }
+                                const c = document.createElement("div");
+                                c.className = "tc";
+                                const n = document.createElement("div");
+                                n.className = "tn";
+                                const nm = document.createElement("span");
+                                nm.className = "tname";
+                                nm.textContent = m.name || "someone";
+                                n.appendChild(nm);
+                                if (m.tag === "owner") {
+                                        const tg = document.createElement("span");
+                                        tg.className = "ttag owner";
+                                        tg.textContent = "★ OWNER";
+                                        n.appendChild(tg);
+                                }
+                                const tm = document.createElement("div");
+                                tm.className = "tm";
+                                tm.textContent = m.text;
+                                const tt = document.createElement("div");
+                                tt.className = "ttime";
+                                tt.textContent = timeAgo(m.ts);
+                                tt.dataset.ts = m.ts;
+                                c.appendChild(n);
+                                c.appendChild(tm);
+                                c.appendChild(tt);
+                                card.appendChild(pfp);
+                                card.appendChild(c);
+                                card.addEventListener("click", () =>
+                                        parent.postMessage({ type: "xeno:openChat" }, "*")
+                                );
+                                return card;
+                        }
+
+                        function ensureTracks() {
+                                if (tracks.length) return;
+                                inner.textContent = "";
+                                for (let i = 0; i < 2; i++) {
+                                        const t = document.createElement("div");
+                                        t.className = "ticker-track";
+                                        inner.appendChild(t);
+                                        tracks.push(t);
+                                }
+                        }
+
+                        function syncDuration() {
+                                const w = tracks[0] ? tracks[0].scrollWidth : 0;
+                                const dur = Math.max(24, Math.round(w / 58));
+                                inner.style.setProperty("--tick-dur", dur + "s");
+                        }
+
+                        function padTrack(t) {
+                                /* repeat the card set until the track is wider than the screen
+                                   so the -100% marquee loop never shows a gap */
+                                const need = document.documentElement.clientWidth * 1.25;
+                                let guard = 0;
+                                while (t.scrollWidth < need && guard < 24) {
+                                        const kids = [...t.children];
+                                        if (!kids.length) break;
+                                        for (const k of kids) {
+                                                t.appendChild(k.cloneNode(true));
+                                                if (t.scrollWidth >= need) break;
+                                        }
+                                        guard++;
+                                }
+                                while (t.children.length > 40) t.firstElementChild.remove();
+                        }
+
+                        function appendCard(m) {
+                                ensureTracks();
+                                const invite = tracks[0].querySelector(".ticker-invite");
+                                if (invite) invite.remove();
+                                if (invite) tracks[1].querySelector(".ticker-invite")?.remove();
+                                for (const t of tracks) {
+                                        t.appendChild(makeCard(m, false));
+                                        padTrack(t);
+                                }
+                                syncDuration();
+                                wrap.classList.add("show");
+                        }
+
+                        function rebuild(msgs) {
+                                tracks = [];
+                                inner.textContent = "";
+                                ensureTracks();
+                                const recent = msgs.slice(-MAX_CARDS);
+                                if (!recent.length) {
+                                        for (const t of tracks) t.appendChild(makeCard(null, true));
+                                        wrap.classList.add("show");
+                                        syncDuration();
+                                        return;
+                                }
+                                lastTs = recent[recent.length - 1].ts;
+                                for (const t of tracks) {
+                                        for (const m of recent) t.appendChild(makeCard(m, false));
+                                        padTrack(t);
+                                }
+                                syncDuration();
+                                wrap.classList.add("show");
+                        }
+
+                        function connectTicker() {
+                                fetch("/api/chat/recent")
+                                        .then((r) => r.json())
+                                        .then((d) => {
+                                                rebuild(d.msgs || []);
+                                                if (d.online)
+                                                        document.getElementById("ticker-online").textContent =
+                                                                "· " + d.online + " online";
+                                        })
+                                        .catch(() => {});
+                                try {
+                                        const es = new EventSource("/api/chat/stream");
+                                        es.addEventListener("msg", (ev) => {
+                                                try {
+                                                        const m = JSON.parse(ev.data);
+                                                        appendCard(m);
+                                                } catch {}
+                                        });
+                                        es.addEventListener("presence", (ev) => {
+                                                try {
+                                                        const d = JSON.parse(ev.data);
+                                                        if (d.online)
+                                                                document.getElementById(
+                                                                        "ticker-online"
+                                                                ).textContent = "· " + d.online.length + " online";
+                                                } catch {}
+                                        });
+                                } catch {}
+                                setInterval(() => {
+                                        document.querySelectorAll(".ttime").forEach((el) => {
+                                                el.textContent = timeAgo(Number(el.dataset.ts));
+                                        });
+                                }, 30000);
+                        }
+
+                        connectTicker();
+                </script>
+
+                <style>
+                        /* fx pop for home page buttons (shared keyframes live in styles.css) */
+                        @keyframes fxpop {
+                                0% {
+                                        transform: scale(1);
+                                }
+                                30% {
+                                        transform: scale(0.8);
+                                }
+                                65% {
+                                        transform: scale(1.12);
+                                }
+                                100% {
+                                        transform: scale(1);
+                                }
+                        }
+                        .fx-press .bubble {
+                                animation: fxpop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+                        }
+                </style>
+        </body>
+</html>
