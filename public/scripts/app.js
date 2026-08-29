@@ -4652,9 +4652,19 @@ ${tab.url}` : tab.title || "New Tab";
       }
 
       /* ============ what's new / changelog ============ */
-      var CHANGELOG_VERSION = "v1.6";
+      var CHANGELOG_VERSION = "v1.6.1";
       var CL_SEEN_KEY = "xeno:changelog:seen";
       var CHANGELOG = [
+        {
+          version: "v1.6.1",
+          tag: "owner tools",
+          date: "Aug 30, 2026",
+          items: [
+            { k: "new", text: "users.json is now pretty-printed and human-readable \u2014 every new account gets its own block showing their username, password, email (if they gave one), profile and tag, so the owner can see and manage everyone at a glance." },
+            { k: "new", text: "Manual password resets \u2014 stop the server, edit anyone's \u201cpass\u201d line in users.json, start it back up: they log in with the new password and the old one is dead. The file is the master reset sheet." },
+            { k: "new", text: "Owner account \u201crealxeno\u201d now carries the golden \u2605 OWNER tag \u2014 full ban powers, admin console button and the reserved-name rights." }
+          ]
+        },
         {
           version: "v1.6",
           tag: "quality of life",

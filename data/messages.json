@@ -1,1 +1,23 @@
-{"seq":2,"msgs":[{"id":1,"uid":"zron","name":"Zron","tag":"owner","pfp":"","text":"v1.4 is LIVE - chatroom just dropped","ts":1788034092932},{"id":2,"uid":"zron","name":"Zron","tag":"owner","pfp":"","text":"first account = OWNER, claim it","ts":1788034093776}]}
+{
+  "seq": 2,
+  "msgs": [
+    {
+      "id": 1,
+      "uid": "zron",
+      "name": "Zron",
+      "tag": "owner",
+      "pfp": "",
+      "text": "v1.4 is LIVE - chatroom just dropped",
+      "ts": 1788034092932
+    },
+    {
+      "id": 2,
+      "uid": "zron",
+      "name": "Zron",
+      "tag": "owner",
+      "pfp": "",
+      "text": "first account = OWNER, claim it",
+      "ts": 1788034093776
+    }
+  ]
+}

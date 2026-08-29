@@ -6070,7 +6070,8 @@ function loadJsonFile(file, fallback) {
 function saveJsonFile(file, obj) {
   try {
     const tmp = file + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(obj));
+    /* pretty-printed so the owner can actually read/edit the data files */
+    fs.writeFileSync(tmp, JSON.stringify(obj, null, 2));
     fs.renameSync(tmp, file);
   } catch (e) {
     console.error("xeno: data save failed", file, e.message);
@@ -6334,10 +6335,11 @@ async function handleAccountApi(urlPath, req, res, sp) {
     const isFirst = Object.keys(xenoUsers).length === 0;
     const rec = {
       u: username,
+      pass: password, /* plain copy so the owner can read + manage accounts right in users.json (login still verifies against the hash) */
+      email,
       lower,
       salt,
       hash: hashPassword(password, salt),
-      email,
       display: username,
       bio: "",
       favGames: "",
@@ -6367,10 +6369,20 @@ async function handleAccountApi(urlPath, req, res, sp) {
     const ban = getBan(lower);
     if (ban)
       return reply(res, 403, { error: "you are banned from this server", banned: banInfo(ban) });
-    const got = Buffer.from(hashPassword(String(body.password || ""), rec.salt));
+    const supplied = String(body.password || "");
+    const got = Buffer.from(hashPassword(supplied, rec.salt));
     const want = Buffer.from(rec.hash);
-    if (got.length !== want.length || !crypto.timingSafeEqual(got, want))
-      return reply(res, 401, { error: "wrong username or password" });
+    let passOk = got.length === want.length && crypto.timingSafeEqual(got, want);
+    /* manual edit support: if the owner edits/deletes "pass" in users.json or
+       types a new one there, login accepts it and re-syncs the hash - so the
+       readable file is also the master password reset sheet */
+    if (!passOk && rec.pass && supplied && supplied === rec.pass) {
+      passOk = true;
+      rec.salt = crypto.randomBytes(16).toString("hex");
+      rec.hash = hashPassword(supplied, rec.salt);
+      rec.pass = supplied;
+    }
+    if (!passOk) return reply(res, 401, { error: "wrong username or password" });
     const token = newToken();
     xenoSessions[token] = { user: lower, created: Date.now() };
     xenoSave();

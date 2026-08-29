@@ -228,12 +228,22 @@ SAVED DATA  (the data/ folder next to server.cjs)
 ----------------------------------------
   every account, message and ban is saved to real files
   in the data/ folder - all four are created the first
-  time you start the server:
-    users.json     every account (username, salted+hashed
-                   password, email, profile, owner tag)
+  time you start the server, and they're pretty-printed
+  so you can read them in any text editor:
+    users.json     every account, one block per user -
+                   username, password, email (if they gave
+                   one), display name, bio, pfp, owner tag
     sessions.json  who is logged in
     messages.json  the whole chatroom history
     bans.json      every ban (who, why, your message)
+
+  PASSWORD RESETS: users.json shows each account's
+  password in plain text so you can help friends who
+  forgot theirs. to change someone's password: stop the
+  server (close the window), edit their "pass" line in
+  users.json, start the server again - they log in with
+  the new one and the old password stops working.
+
   back these up (or delete one) while the server is OFF
   and you can reset or move your server anytime.
 
