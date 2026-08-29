@@ -2508,6 +2508,10 @@ ${val.stack}`;
       var btnBack = $("#btn-back");
       var btnForward = $("#btn-forward");
       var btnReload = $("#btn-reload");
+      $("#btn-fullscreen").addEventListener("click", () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else document.documentElement.requestFullscreen().catch(() => {});
+      });
       var pageInfo = $("#page-info");
       var bmAddBtn = $("#bm-add");
       var bmList = $("#bm-list");
@@ -3807,6 +3811,11 @@ ${tab.url}` : tab.title || "New Tab";
         popEl(sideAccountBtn);
         openChat("profile");
       });
+      var sideConsoleBtn = $("#side-console");
+      sideConsoleBtn.addEventListener("click", () => {
+        popEl(sideConsoleBtn);
+        if (window.XENO_CONSOLE) window.XENO_CONSOLE.toggle(true);
+      });
       /* ---- chatroom shell state: account button + unread dot + presence ---- */
       var chatUser = null;
       var chatDot = $("#chat-dot");
@@ -4099,7 +4108,7 @@ ${tab.url}` : tab.title || "New Tab";
       });
 
       /* ================================================================
-         xeno OWNER command console — ctrl+V (owner accounts only)
+         xeno OWNER command console — ctrl+O (owner accounts only)
          ================================================================ */
       (function ownerConsole() {
         var CSS =
@@ -4139,7 +4148,7 @@ ${tab.url}` : tab.title || "New Tab";
         var box = document.createElement("div");
         box.id = "xeno-console";
         box.innerHTML =
-          '<div id="xc-head"><span class="t">⌘ XENO ADMIN CONSOLE</span><span id="xc-owner-chip">OWNER</span><button id="xc-close" title="close (ctrl+v)">✕</button></div>' +
+          '<div id="xc-head"><span class="t">⌘ XENO ADMIN CONSOLE</span><span id="xc-owner-chip">OWNER</span><button id="xc-close" title="close">✕</button></div>' +
           '<div id="xc-log"></div>' +
           '<form id="xc-form"><span id="xc-prompt">❯</span><input id="xc-in" autocomplete="off" spellcheck="false" placeholder="type !help for commands" /></form>' +
           '<div id="xc-hint">tab = autocomplete · ↑↓ = history · every action is verified server-side</div>';
@@ -4438,9 +4447,25 @@ ${tab.url}` : tab.title || "New Tab";
         });
 
         /* silent periodic owner check — console is invisible to members */
+        function reflectOwner() {
+          var b = document.getElementById("side-console");
+          if (b) b.hidden = !isOwner;
+        }
+
+        /* expose for the sidebar button (owner-only) */
+        window.XENO_CONSOLE = {
+          toggle: toggle,
+          isOwner: function () {
+            return isOwner;
+          },
+        };
+
         checkOwner();
+        reflectOwner();
         setInterval(function () {
-          checkOwner();
+          checkOwner(function () {
+            reflectOwner();
+          });
         }, 60000);
       })();
 
@@ -4627,9 +4652,20 @@ ${tab.url}` : tab.title || "New Tab";
       }
 
       /* ============ what's new / changelog ============ */
-      var CHANGELOG_VERSION = "v1.5";
+      var CHANGELOG_VERSION = "v1.6";
       var CL_SEEN_KEY = "xeno:changelog:seen";
       var CHANGELOG = [
+        {
+          version: "v1.6",
+          tag: "quality of life",
+          date: "Aug 30, 2026",
+          items: [
+            { k: "new", text: "Admin console got a real button \u2014 owners now see a terminal icon above Settings in the sidebar (visible only to you). Ctrl+O still works as a bonus shortcut, but you never have to touch it again." },
+            { k: "fix", text: "The home page chat ticker was moving way too fast \u2014 it now drifts at a calm reading pace and slows down even more the fewer messages there are." },
+            { k: "fix", text: "Saved data is clearer than ever \u2014 every account, session, message and ban now lives in the data/ folder next to server.cjs (users.json, sessions.json, messages.json, bans.json), and all four files are created the moment you first start the server." },
+            { k: "new", text: "The toolbar got cleaned up \u2014 the two dead buttons next to the omnibox are gone and the fullscreen button actually goes fullscreen now." }
+          ]
+        },
         {
           version: "v1.5",
           tag: "the lounge update",
@@ -4638,7 +4674,7 @@ ${tab.url}` : tab.title || "New Tab";
             { k: "new", text: "The chatroom got torn down and rebuilt Discord-style \u2014 server rail, channel sidebar, member list with live presence, grouped messages, day dividers, hover actions and a proper composer. Say hi to the XENO LOUNGE." },
             { k: "new", text: "Reactions + typing indicators \u2014 hover any message and hit the smiley to slap an emoji on it, and you'll see exactly who's typing in real time. Plus message search in the channel header and a sound when new messages land (bell icon to mute)." },
             { k: "new", text: "Bans are real now \u2014 the owner can click anyone's avatar in chat and ban them with a reason + a personal message that shows on their ban screen. Banned users get kicked instantly and locked out of login until unbanned." },
-            { k: "new", text: "Admin console \u2014 owners press Ctrl+v anywhere for a secret terminal: !ban with a reason dropdown, !unban, !bans, !purge, !clear, !announce, !whois and more. Every command is verified server-side, so nobody can fake it." },
+            { k: "new", text: "Admin console \u2014 owners press Ctrl+O anywhere for a secret terminal: !ban with a reason dropdown, !unban, !bans, !purge, !clear, !announce, !whois and more. Every command is verified server-side, so nobody can fake it." },
             { k: "new", text: "Impersonation is dead \u2014 the name xeno is reserved for the owner forever. Nobody can register it or set it as a display name (\u201csorry, you can't impersonate xeno\u201d), and all display names must be unique. Owners can claim the name with !claim." },
             { k: "fix", text: "18 new games from the community pack and 14 dead links removed for good \u2014 the arcade is now 907 games with zero 404s. Project files reorganized into pages/, scripts/, styles/ and assets/ folders, dead sidebar buttons deleted, and the whole UI got a glow-up pass." }
           ]

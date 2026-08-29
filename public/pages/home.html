@@ -714,7 +714,8 @@
 
                         function syncDuration() {
                                 const w = tracks[0] ? tracks[0].scrollWidth : 0;
-                                const dur = Math.max(24, Math.round(w / 58));
+                                /* ~24px per second = calm drift, 45s floor so short tracks never whip by */
+                                const dur = Math.max(45, Math.round(w / 24));
                                 inner.style.setProperty("--tick-dur", dur + "s");
                         }
 

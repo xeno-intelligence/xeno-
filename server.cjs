@@ -6081,6 +6081,16 @@ var xenoUsers = loadJsonFile(USERS_FILE, {});
 var xenoSessions = loadJsonFile(SESSIONS_FILE, {});
 var xenoMsgData = loadJsonFile(MESSAGES_FILE, { seq: 0, msgs: [] });
 var xenoBans = loadJsonFile(BANS_FILE, {});
+
+/* make sure every saved-data file physically exists from first launch,
+   so it's obvious where accounts / messages / bans live */
+(function ensureDataFiles() {
+  if (!fs.existsSync(USERS_FILE)) saveJsonFile(USERS_FILE, xenoUsers);
+  if (!fs.existsSync(SESSIONS_FILE)) saveJsonFile(SESSIONS_FILE, xenoSessions);
+  if (!fs.existsSync(MESSAGES_FILE)) saveJsonFile(MESSAGES_FILE, xenoMsgData);
+  if (!fs.existsSync(BANS_FILE)) saveJsonFile(BANS_FILE, xenoBans);
+})();
+
 var xenoSaveTimer = null;
 function xenoSave() {
   if (xenoSaveTimer) return;

@@ -198,8 +198,9 @@ OWNER POWERS  (the owner account only)
     like "pixie was banned - impersonating xeno"
   - UNBAN: click their avatar again (shows banned + reason)
     or use the console
-  - ADMIN CONSOLE: press Ctrl+V anywhere in xeno. a secret
-    terminal slides in with:
+  - ADMIN CONSOLE: hit the terminal button in the sidebar
+    (only you can see it - it sits right above Settings).
+    a secret terminal slides in with:
       !ban <user>     ban form with reason dropdown +
                       message-to-them
       !unban <user>   !bans          list bans
@@ -212,7 +213,8 @@ OWNER POWERS  (the owner account only)
                       (the reserved owner name)
       !help           all of it
     every command is verified server-side against your
-    owner tag - members pressing ctrl+v get nothing
+    owner tag - members get nothing (the button is
+    invisible to them and the server double-checks anyway)
   - IMPERSONATION IS DEAD: nobody except the owner can
     register or display the name xeno ("sorry, you can't
     impersonate xeno") and every display name must be
@@ -221,6 +223,19 @@ OWNER POWERS  (the owner account only)
 FUN FACT: the little message under the xeno logo on the
 home page rotates through over 1,000 of them. good luck
 seeing them all.
+
+SAVED DATA  (the data/ folder next to server.cjs)
+----------------------------------------
+  every account, message and ban is saved to real files
+  in the data/ folder - all four are created the first
+  time you start the server:
+    users.json     every account (username, salted+hashed
+                   password, email, profile, owner tag)
+    sessions.json  who is logged in
+    messages.json  the whole chatroom history
+    bans.json      every ban (who, why, your message)
+  back these up (or delete one) while the server is OFF
+  and you can reset or move your server anytime.
 
 SETTINGS  (gear button at the bottom of the sidebar)
 ------------------------------------------------------
